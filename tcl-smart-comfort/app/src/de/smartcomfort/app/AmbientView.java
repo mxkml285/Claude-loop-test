@@ -50,6 +50,13 @@ final class AmbientView extends ViewGroup {
 
     void stop() { running = false; }
 
+    /** Red Mode: filter on the lights layer (applied when it is composited) and on the ribbon paints. */
+    void setColorFilter(android.graphics.ColorFilter f) {
+        RedMode.tint(lights, f, true);
+        for (LightTrail t : ribbons.trails) t.setColorFilter(f);
+        ribbons.invalidate();
+    }
+
     private final Runnable frame = this::tick;
 
     private void tick() {

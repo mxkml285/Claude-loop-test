@@ -63,7 +63,10 @@ public class HomeActivity extends Activity {
 
     /** Refresh the status line as soon as Smart Comfort writes a new status (e.g. right after leaving HDMI). */
     private final SharedPreferences.OnSharedPreferenceChangeListener statusListener =
-            (prefs, key) -> { if ("status".equals(key)) handler.post(this::updateClockAndStatus); };
+            (prefs, key) -> {
+                if ("status".equals(key)) handler.post(this::updateClockAndStatus);
+                if ("redOn".equals(key) || "redIntensity".equals(key)) handler.post(this::applyRed);
+            };
 
     private final Runnable tickClock = new Runnable() {
         @Override public void run() {
@@ -74,16 +77,25 @@ public class HomeActivity extends Activity {
     };
 
     private AmbientView ambient;
+    private FrameLayout root;
+    private LinearLayout col;
+
+    /** Red Mode on our own page: static content as a filtered layer, background filtered inside AmbientView. */
+    private void applyRed() {
+        android.graphics.ColorFilter f = RedMode.filter(this);
+        RedMode.tint(col, f, false);
+        ambient.setColorFilter(f);
+    }
 
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
-        FrameLayout root = new FrameLayout(this);
+        root = new FrameLayout(this);
         ambient = new AmbientView(this);
         root.addView(ambient, new FrameLayout.LayoutParams(-1, -1));
         root.setClipChildren(false);
 
-        LinearLayout col = new LinearLayout(this);
+        col = new LinearLayout(this);
         col.setOrientation(LinearLayout.VERTICAL);
         col.setClipChildren(false);
         col.setClipToPadding(false);
@@ -120,6 +132,7 @@ public class HomeActivity extends Activity {
         Controller.prefs(this).registerOnSharedPreferenceChangeListener(statusListener);
         Controller.tick(this, "Startseite"); // fresh status; applies only on a real event (see Controller)
         tickClock.run();
+        applyRed();
         ambient.start();
     }
 

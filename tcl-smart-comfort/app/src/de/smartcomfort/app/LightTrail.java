@@ -124,6 +124,11 @@ final class LightTrail {
         glint.setShader(new ComposeShader(strip, glintShader, PorterDuff.Mode.SRC_IN));
     }
 
+    void setColorFilter(android.graphics.ColorFilter f) {
+        ribbon.setColorFilter(f);
+        glint.setColorFilter(f);
+    }
+
     private static int withAlpha(int c, float a) {
         return Color.argb(Math.round(255 * Math.max(0, Math.min(1, a))), Color.red(c), Color.green(c), Color.blue(c));
     }

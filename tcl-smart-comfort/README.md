@@ -57,7 +57,8 @@ Video- und TV-Taste wieder zu den normalen TCL-/Google-TV-Tasten.
   Schalter und Intensität 20–100 %. Nutzt TCLs eigenen „RGB-Modus: Nur Rot“ (Grün und Blau aus, echte
   Kanalsteuerung, wirkt in allen Apps); Intensität = Kontrast. Vorherige Werte werden gespeichert und beim
   Ausschalten zurückgeschrieben, nichts wird in den Bildvoreinstellungen gespeichert. Auf HDMI (PS5) nie aktiv.
-  Kein Zeitplan.
+  Kein Zeitplan. TCLs Filter wirkt nur aufs Videobild; Startseite, Control Center und Statusanzeige färbt die
+  App deshalb selbst rot (Farbmatrix: Helligkeit → Rot, Grün/Blau 0, gleiche Intensität).
 - **Sprachbefehle (App 1.5):** „Hey Google, aktiviere/deaktiviere Red Mode“, „aktiviere/deaktiviere Eye Care“,
   „öffne Control Center“, „öffne Fernsehen“ (IBO), „mach die PlayStation an“ (HDMI 2; die PS5 wacht per CEC auf,
   wenn sie es erlaubt). Google TV kennt keine eigenen Sprachbefehle für fremde Apps; deshalb liest der

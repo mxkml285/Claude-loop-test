@@ -39,6 +39,7 @@ final class StatusOverlay {
             sub.setText(detail);
             sub.setVisibility(detail == null ? View.GONE : View.VISIBLE);
             ((GradientDrawable) dot.getBackground()).setColor(on ? HomeActivity.CHAMPAGNE : Color.argb(120, 238, 233, 224));
+            RedMode.tint(s, view);
             if (!view.isAttachedToWindow()) {
                 WindowManager.LayoutParams p = new WindowManager.LayoutParams(-2, -2,
                         WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,

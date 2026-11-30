@@ -72,6 +72,7 @@ final class ControlCenter {
                 PixelFormat.TRANSLUCENT);
         p.gravity = Gravity.END | Gravity.CENTER_VERTICAL;
         p.x = dp(48);
+        RedMode.tint(c, panel);
         panel.setAlpha(0f);
         panel.setTranslationX(dp(30));
         try {
@@ -152,7 +153,7 @@ final class ControlCenter {
         else if (r == rSleep) nudgeSleep(dir);
         else if (r == rEye) toggleEyeCare();
         else if (r == rRed) toggleRed();
-        else if (r == rRedLevel) { RedMode.setIntensity(c, RedMode.intensity(c) + RedMode.STEP * dir); refresh(); }
+        else if (r == rRedLevel) { RedMode.setIntensity(c, RedMode.intensity(c) + RedMode.STEP * dir); RedMode.tint(c, panel); refresh(); }
         else if (r == rAuto) toggleAuto();
     }
 
@@ -206,6 +207,7 @@ final class ControlCenter {
     private void toggleRed() {
         if (gaming || display == null) return;
         RedMode.toggle(c);
+        RedMode.tint(c, panel);
         refresh();
     }
 

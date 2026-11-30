@@ -22,6 +22,40 @@ final class RedMode {
 
     private RedMode() { }
 
+    /**
+     * TCL's "Nur Rot" acts on the video picture only, not on app graphics. Our own surfaces (start page,
+     * Control Center, status pill) are therefore turned red here: brightness of each pixel goes to the red
+     * channel (like the iPhone's red colour filter), green and blue are 0, scaled by the intensity.
+     */
+    static android.graphics.ColorFilter filter(Context c) {
+        if (!on(c) || Ps5Watch.gaming(c)) return null;
+        float k = intensity(c) / 100f;
+        return new android.graphics.ColorMatrixColorFilter(new android.graphics.ColorMatrix(new float[]{
+                0.30f * k, 0.59f * k, 0.11f * k, 0, 0,
+                0, 0, 0, 0, 0,
+                0, 0, 0, 0, 0,
+                0, 0, 0, 1, 0}));
+    }
+
+    /**
+     * Red for a mostly static view: drawn once into a hardware layer, the filter is applied when the layer
+     * is composited (no extra cost per frame). keepLayer: the view needs its hardware layer anyway.
+     */
+    static void tint(Context c, android.view.View v) { tint(v, filter(c), false); }
+
+    static void tint(android.view.View v, android.graphics.ColorFilter f, boolean keepLayer) {
+        if (v == null) return;
+        if (f != null) {
+            android.graphics.Paint p = new android.graphics.Paint();
+            p.setColorFilter(f);
+            v.setLayerType(android.view.View.LAYER_TYPE_HARDWARE, p);
+        } else if (keepLayer) {
+            v.setLayerType(android.view.View.LAYER_TYPE_HARDWARE, null);
+        } else if (v.getLayerType() != android.view.View.LAYER_TYPE_NONE) {
+            v.setLayerType(android.view.View.LAYER_TYPE_NONE, null);
+        }
+    }
+
     private static SharedPreferences p(Context c) { return Controller.prefs(c); }
 
     static boolean on(Context c) { return p(c).getBoolean("redOn", false); }
