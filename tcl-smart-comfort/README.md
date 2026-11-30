@@ -58,6 +58,11 @@ Video- und TV-Taste wieder zu den normalen TCL-/Google-TV-Tasten.
   Kanalsteuerung, wirkt in allen Apps); Intensität = Kontrast. Vorherige Werte werden gespeichert und beim
   Ausschalten zurückgeschrieben, nichts wird in den Bildvoreinstellungen gespeichert. Auf HDMI (PS5) nie aktiv.
   Kein Zeitplan.
+- **Sprachbefehle (App 1.5):** „Hey Google, aktiviere/deaktiviere Red Mode“, „aktiviere/deaktiviere Eye Care“,
+  „öffne Control Center“, „öffne Fernsehen“ (IBO), „mach die PlayStation an“ (HDMI 2; die PS5 wacht per CEC auf,
+  wenn sie es erlaubt). Google TV kennt keine eigenen Sprachbefehle für fremde Apps; deshalb liest der
+  Bedienungshilfe-Dienst nur den vom Assistant angezeigten erkannten Satz, führt unseren Befehl aus und schließt
+  Googles Antwort mit Zurück. Andere Apps werden nicht gelesen, nichts wird gespeichert oder gesendet.
 - **Werte halten:** TCL lädt beim Videostart den im Bildmodus gespeicherten Wert neu. Die App prüft alle 5 s
   und stellt den gewünschten Wert wieder her (nur bei Apps/Tuner, nie bei HDMI). Änderungen im TCL-Bildmenü
   werden dadurch ebenfalls zurückgestellt; zum Ändern das Control Center nehmen.

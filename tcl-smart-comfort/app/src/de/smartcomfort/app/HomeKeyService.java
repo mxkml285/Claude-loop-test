@@ -25,6 +25,8 @@ public class HomeKeyService extends AccessibilityService {
     static final String GOOGLE_HOME_CLASS = HomeActivity.GOOGLE_HOME.getClassName();
 
     private static volatile boolean googleAllowed;
+    /** The running service, for voice commands (null while switched off in Bedienungshilfen). */
+    static volatile HomeKeyService instance;
 
     static void allowGoogleHome() { googleAllowed = true; }
 
@@ -39,6 +41,16 @@ public class HomeKeyService extends AccessibilityService {
     private Ps5Watch ps5;
     private StatusOverlay overlay;
     private ControlCenter controlCenter;
+    private VoiceListener voice;
+
+    /** What our own voice sentences do: the same calls as the remote keys. */
+    final class VoiceActions implements VoiceListener.Actions {
+        @Override public void ps5() { Controller.log(HomeKeyService.this, "Sprache: PlayStation"); Launch.ps5(HomeKeyService.this); }
+        @Override public void tv() { if (!Launch.app(HomeKeyService.this, HomeActivity.IBO)) openStartPage("IBO fehlt"); }
+        @Override public void redMode(boolean on) { voiceRedMode(on); }
+        @Override public void eyeCare(boolean on) { voiceEyeCare(on); }
+        @Override public void controlCenter() { openControlCenter(); }
+    }
     private final Runnable keep = new Runnable() {
         @Override public void run() {
             Controller.keep(HomeKeyService.this);
@@ -58,8 +70,10 @@ public class HomeKeyService extends AccessibilityService {
 
     @Override
     protected void onServiceConnected() {
+        instance = this;
         overlay = new StatusOverlay(this);
         controlCenter = new ControlCenter(this);
+        voice = new VoiceListener(this, new VoiceActions());
         handler.postDelayed(keep, 5_000);
         ps5 = new Ps5Watch(this);
         ps5.start();
@@ -67,6 +81,7 @@ public class HomeKeyService extends AccessibilityService {
 
     @Override
     public boolean onUnbind(Intent i) {
+        instance = null;
         if (ps5 != null) ps5.stop();
         handler.removeCallbacks(keep);
         if (controlCenter != null) controlCenter.close();
@@ -85,6 +100,23 @@ public class HomeKeyService extends AccessibilityService {
             handler.removeCallbacks(key123LongPress);
             if (!key123Long && !e.isCanceled()) toggleEyeCare();
         }
+    }
+
+    // ---- Voice commands (VoiceCommand), posted so the Assistant overlay is gone first.
+
+    void openControlCenter() { handler.postDelayed(() -> controlCenter.open(), 400); }
+
+    void voiceRedMode(boolean on) {
+        handler.postDelayed(() -> { if (RedMode.on(this) != on) toggleRedMode(); else overlay.show(on ? "Red Mode ist an" : "Red Mode ist aus", null, on); }, 400);
+    }
+
+    void voiceEyeCare(boolean on) {
+        handler.postDelayed(() -> {
+            TclDisplay d = TclDisplay.connect();
+            boolean now = false;
+            try { now = d != null && d.getLowBlueRay() != 0; } catch (Exception ignored) { }
+            if (now != on) toggleEyeCare(); else overlay.show(on ? "Eye Care ist an" : "Eye Care ist aus", null, on);
+        }, 400);
     }
 
     void toggleRedMode() {
@@ -148,6 +180,8 @@ public class HomeKeyService extends AccessibilityService {
 
     @Override
     public void onAccessibilityEvent(AccessibilityEvent ev) {
+        CharSequence pkg = ev.getPackageName();
+        if (voice != null && pkg != null && VoiceListener.ASSISTANT.contentEquals(pkg)) { voice.onEvent(ev); return; }
         if (ev.getEventType() != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return;
         CharSequence cls = ev.getClassName();
         Log.d(TAG, "window " + ev.getPackageName() + "/" + cls);

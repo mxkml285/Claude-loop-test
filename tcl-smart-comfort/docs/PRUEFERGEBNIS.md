@@ -115,3 +115,16 @@ Backlight 20, LowBlueRay 1, Bildmodus 60, Helligkeit 50, Kontrast 100, HDR-Modus
 - **Rote Taste:** `KEYCODE_PROG_RED` 183 (scanCode 398), läuft durch den Bedienungshilfe-Filter und wird dort
   vollständig abgefangen.
 - Getestet: an/aus per Taste und Control Center, Intensität, Wiederherstellung (RGB 0, Kontrast 100).
+
+## Sprachbefehle (App 1.5)
+
+- **„Hey Google, öffne <Name>“** öffnet nur Apps aus Googles Katalog. Eigene Einträge (activity-alias mit
+  eigenem Namen) wurden ignoriert, die Sätze gingen an YouTube bzw. die Suche. Verworfen.
+- **App Actions / feste Sätze** gibt es nur auf dem Handy, nicht auf Google TV. **Google-Home-Routinen** können
+  keine App-Funktionen auslösen.
+- **Logcat mitlesen** (READ_LOGS) verlangt unter Android 14 jedes Mal eine Zustimmung, nicht freihändig.
+- **Umgesetzt:** Der Bedienungshilfe-Dienst darf jetzt Fensterinhalte lesen, aber nur von
+  `com.google.android.katniss` (Assistant) und dem Google-TV-Launcher. Er erkennt den angezeigten Satz, wartet
+  450 ms auf das Endergebnis, schließt den Assistant mit Zurück (nur wenn der Assistant das aktive Fenster ist)
+  und führt die Aktion aus. Erkennungsvarianten aus echten Tests: „red Note“, „Icare“, „Ikea“, „Fernseher“.
+  Alle sechs Befehle per Sprache getestet.
