@@ -31,8 +31,8 @@ final class Wellness {
     static final String[] TITLE = {"Stretching", "Meditation"};
     static final String[] KEY = {"wellStretching", "wellMeditation"};
     static final String[] SEARCH = {"Stretching Routine", "Meditation geführt"};
-    /** Used until a link is saved in the Control Center (Meditation: chosen by the user). */
-    static final String[] DEFAULT = {"", "https://youtu.be/eWvxIe1mmS8"};
+    /** Used until a link is saved in the Control Center (both chosen by the user). */
+    static final String[] DEFAULT = {"https://youtu.be/g_tea8ZNk5A", "https://youtu.be/eWvxIe1mmS8"};
 
     private Wellness() { }
 
