@@ -429,13 +429,13 @@ public class HomeActivity extends Activity {
     private Tile wellnessTile() {
         Tile t = new Tile(this, dp(18), 1.07f);
         t.setBackgroundColor(Color.rgb(12, 13, 15));
-        // Stretching: muted sage and natural tones. Meditation: deep blue into violet.
+        // Stretching: muted sage and natural tones. Meditation: deep midnight blue.
         wellPages[0] = wellnessPage("Stretching", "SANFT IN BEWEGUNG",
                 glass(Color.rgb(82, 100, 84), Color.rgb(38, 47, 40), Color.argb(70, 214, 226, 196), 0.15f, 0.1f, 18),
                 Color.rgb(226, 232, 214), Color.rgb(196, 214, 182));
         wellPages[1] = wellnessPage("Meditation", "ZUR RUHE KOMMEN",
-                glass(Color.rgb(36, 38, 92), Color.rgb(26, 16, 48), Color.argb(80, 150, 120, 230), 0.15f, 0.1f, 18),
-                Color.rgb(228, 226, 246), Color.rgb(178, 166, 236));
+                glass(Color.rgb(20, 40, 76), Color.rgb(7, 15, 32), Color.argb(76, 110, 160, 225), 0.15f, 0.1f, 18),
+                Color.rgb(224, 232, 246), Color.rgb(150, 182, 230));
         for (View p : wellPages) t.addView(p, new FrameLayout.LayoutParams(-1, -1));
 
         LinearLayout dots = new LinearLayout(this);

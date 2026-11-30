@@ -31,6 +31,8 @@ final class Wellness {
     static final String[] TITLE = {"Stretching", "Meditation"};
     static final String[] KEY = {"wellStretching", "wellMeditation"};
     static final String[] SEARCH = {"Stretching Routine", "Meditation geführt"};
+    /** Used until a link is saved in the Control Center (Meditation: chosen by the user). */
+    static final String[] DEFAULT = {"", "https://youtu.be/eWvxIe1mmS8"};
 
     private Wellness() { }
 
@@ -40,7 +42,7 @@ final class Wellness {
 
     static SharedPreferences prefs(Context c) { return Controller.prefs(c); }
 
-    static String link(Context c, int which) { return prefs(c).getString(KEY[which], ""); }
+    static String link(Context c, int which) { return prefs(c).getString(KEY[which], DEFAULT[which]); }
 
     static void setLink(Context c, int which, String url) {
         prefs(c).edit().putString(KEY[which], url == null ? "" : url.trim()).apply();
