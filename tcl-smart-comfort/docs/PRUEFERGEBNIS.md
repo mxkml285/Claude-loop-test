@@ -128,3 +128,13 @@ Backlight 20, LowBlueRay 1, Bildmodus 60, Helligkeit 50, Kontrast 100, HDR-Modus
   450 ms auf das Endergebnis, schließt den Assistant mit Zurück (nur wenn der Assistant das aktive Fenster ist)
   und führt die Aktion aus. Erkennungsvarianten aus echten Tests: „red Note“, „Icare“, „Ikea“, „Fernseher“.
   Alle sechs Befehle per Sprache getestet.
+
+## Wellness-Karussell (App 1.6)
+
+- **YouTube IFrame-Player in WebView:** mit `loadDataWithBaseURL("https://www.youtube.com")` Fehler 152
+  (Embed ohne gültige Herkunft abgelehnt). Mit eigener Herkunft `https://smartcomfort.app` plus `origin` und
+  `widget_referrer` in den playerVars: Player bereit, Video läuft im Vollbild (Testvideo aqz-KE-bpKQ).
+- Red Mode wirkt im Player über die Rot-Farbmatrix auf der WebView (geprüft per Bildschirmfoto).
+- Bei Player-Fehler oder 15 s ohne Bereitschaft öffnet die YouTube-App dasselbe Video.
+- Karussell-Navigation per simulierter Fernbedienung geprüft: rechts wechselt, links von Meditation zu
+  Stretching, links von Stretching zur TCL-Channel-Kachel.

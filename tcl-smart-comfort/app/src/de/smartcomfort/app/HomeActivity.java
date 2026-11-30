@@ -22,6 +22,7 @@ import android.view.KeyEvent;
 import android.view.View;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
+import java.time.LocalTime;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -117,8 +118,7 @@ public class HomeActivity extends Activity {
         small.addView(bannerTile(appBanner(YOUTUBE), appIcon(YOUTUBE), "YouTube", v -> launch(YOUTUBE)), weightLp(dp(112), 0));
         small.addView(bannerTile(appBanner(NETFLIX), appIcon(NETFLIX), "Netflix", v -> launch(NETFLIX)), weightLp(dp(112), dp(22)));
         small.addView(bannerTile(appBanner(TCL_CHANNEL), appIcon(TCL_CHANNEL), "TCL Channel", v -> launch(TCL_CHANNEL)), weightLp(dp(112), dp(22)));
-        small.addView(bannerTile(getDrawable(R.drawable.banner), getDrawable(R.drawable.ic_comfort), "Smart Comfort",
-                v -> startActivity(new Intent(this, MainActivity.class))), weightLp(dp(112), dp(22)));
+        small.addView(wellnessTile(), weightLp(dp(112), dp(22)));
         col.addView(small, lp(-1, -2, 0, dp(30), 0, 0));
 
         setContentView(root);
@@ -132,6 +132,7 @@ public class HomeActivity extends Activity {
         Controller.prefs(this).registerOnSharedPreferenceChangeListener(statusListener);
         Controller.tick(this, "Startseite"); // fresh status; applies only on a real event (see Controller)
         tickClock.run();
+        showWellness(Wellness.byTime(LocalTime.now(Schedule.ZONE)), false);
         applyRed();
         ambient.start();
     }
@@ -417,6 +418,99 @@ public class HomeActivity extends Activity {
     private void toast(String s) { Toast.makeText(this, s, Toast.LENGTH_SHORT).show(); }
 
     // ---------------------------------------------------------------- helpers
+
+    // ---- Wellness carousel (bottom right): Stretching 07–18 Uhr, Meditation otherwise.
+
+    private Tile wellness;
+    private final View[] wellPages = new View[2];
+    private final View[] wellDots = new View[2];
+    private int wellPage = -1;
+
+    private Tile wellnessTile() {
+        Tile t = new Tile(this, dp(18), 1.07f);
+        t.setBackgroundColor(Color.rgb(12, 13, 15));
+        // Stretching: muted sage and natural tones. Meditation: deep blue into violet.
+        wellPages[0] = wellnessPage("Stretching", "SANFT IN BEWEGUNG",
+                glass(Color.rgb(82, 100, 84), Color.rgb(38, 47, 40), Color.argb(70, 214, 226, 196), 0.15f, 0.1f, 18),
+                Color.rgb(226, 232, 214), Color.rgb(196, 214, 182));
+        wellPages[1] = wellnessPage("Meditation", "ZUR RUHE KOMMEN",
+                glass(Color.rgb(36, 38, 92), Color.rgb(26, 16, 48), Color.argb(80, 150, 120, 230), 0.15f, 0.1f, 18),
+                Color.rgb(228, 226, 246), Color.rgb(178, 166, 236));
+        for (View p : wellPages) t.addView(p, new FrameLayout.LayoutParams(-1, -1));
+
+        LinearLayout dots = new LinearLayout(this);
+        for (int i = 0; i < 2; i++) {
+            View d = new View(this);
+            GradientDrawable g = new GradientDrawable();
+            g.setShape(GradientDrawable.OVAL);
+            g.setColor(IVORY);
+            d.setBackground(g);
+            wellDots[i] = d;
+            dots.addView(d, lp(dp(5), dp(5), i == 0 ? 0 : dp(6), 0, 0, 0));
+        }
+        FrameLayout.LayoutParams dl = new FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.END);
+        dl.setMargins(0, 0, dp(16), dp(14));
+        t.addView(dots, dl);
+
+        t.setContentDescription("Wellness");
+        t.setOnClickListener(v -> Wellness.open(this, wellPage));
+        // Right always turns the carousel (nothing lies to the right). Left turns back from Meditation to
+        // Stretching; from Stretching it moves on to the TCL Channel tile as usual.
+        t.setOnKeyListener((v, code, e) -> {
+            if (e.getAction() != KeyEvent.ACTION_DOWN) return false;
+            if (code == KeyEvent.KEYCODE_DPAD_RIGHT) { showWellness(1 - wellPage, true); return true; }
+            if (code == KeyEvent.KEYCODE_DPAD_LEFT && wellPage == Wellness.MEDITATION) { showWellness(Wellness.STRETCHING, true); return true; }
+            return false;
+        });
+        wellness = t;
+        showWellness(Wellness.byTime(LocalTime.now(Schedule.ZONE)), false);
+        return t;
+    }
+
+    private View wellnessPage(String title, String subtitle, Drawable bg, int titleColor, int accent) {
+        LinearLayout p = new LinearLayout(this);
+        p.setGravity(Gravity.CENTER_VERTICAL);
+        p.setPadding(dp(20), 0, dp(12), 0);
+        p.setBackground(bg);
+        ImageView play = new ImageView(this);
+        play.setImageDrawable(new Wellness.PlayGlyph(withAlpha(titleColor, 220), Math.max(1, dp(1f))));
+        p.addView(play, lp(dp(32), dp(32), 0, 0, dp(14), 0));
+        LinearLayout texts = new LinearLayout(this);
+        texts.setOrientation(LinearLayout.VERTICAL);
+        TextView tt = text(21, titleColor, "sans-serif-light");
+        tt.setSingleLine(true);
+        tt.setText(title);
+        TextView st = text(9, withAlpha(accent, 230), "sans-serif");
+        st.setLetterSpacing(0.16f);
+        st.setSingleLine(true);
+        st.setText(subtitle);
+        texts.addView(tt);
+        texts.addView(st, lp(-2, -2, 0, dp(7), 0, 0));
+        p.addView(texts, new LinearLayout.LayoutParams(0, -2, 1f));
+        return p;
+    }
+
+    /** Cross-fades to the given page (no fade when set by the clock). */
+    private void showWellness(int page, boolean animate) {
+        if (page == wellPage) return;
+        wellPage = page;
+        for (int i = 0; i < 2; i++) {
+            View p = wellPages[i];
+            float a = i == page ? 1f : 0f;
+            p.animate().cancel();
+            if (animate) {
+                if (a == 1f) p.setVisibility(View.VISIBLE);
+                final View pv = p;
+                p.animate().alpha(a).setDuration(420).setInterpolator(new android.view.animation.DecelerateInterpolator())
+                        .withEndAction(() -> { if (pv.getAlpha() == 0f) pv.setVisibility(View.INVISIBLE); }).start();
+            } else {
+                p.setAlpha(a);
+                p.setVisibility(a == 1f ? View.VISIBLE : View.INVISIBLE);
+            }
+            wellDots[i].animate().alpha(i == page ? 0.95f : 0.28f).setDuration(animate ? 420 : 0).start();
+        }
+        if (wellness != null) wellness.setContentDescription("Wellness: " + Wellness.TITLE[page]);
+    }
 
     private LinearLayout row() {
         LinearLayout r = new LinearLayout(this);

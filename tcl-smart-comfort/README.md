@@ -54,7 +54,7 @@ Video- und TV-Taste wieder zu den normalen TCL-/Google-TV-Tasten.
   PS5 laufen weiter), schließt nach 20 s ohne Taste. Zeigt die echten Werte des Fernsehers. Manuelle
   Änderungen bleiben bis zum nächsten Planwechsel, Quellenwechsel oder Aufwachen.
 - **Red Mode (App 1.4):** rote Farbtaste (R, Code 183) = an/aus mit Hinweis oben im Bild; im Control Center
-  Schalter und Intensität 20–100 %. Nutzt TCLs eigenen „RGB-Modus: Nur Rot“ (Grün und Blau aus, echte
+  Schalter (OK) und Intensität 20–100 % (◂ ▸ in derselben Zeile). Nutzt TCLs eigenen „RGB-Modus: Nur Rot“ (Grün und Blau aus, echte
   Kanalsteuerung, wirkt in allen Apps); Intensität = Kontrast. Vorherige Werte werden gespeichert und beim
   Ausschalten zurückgeschrieben, nichts wird in den Bildvoreinstellungen gespeichert. Auf HDMI (PS5) nie aktiv.
   Kein Zeitplan. TCLs Filter wirkt nur aufs Videobild; Startseite, Control Center und Statusanzeige färbt die
@@ -64,6 +64,12 @@ Video- und TV-Taste wieder zu den normalen TCL-/Google-TV-Tasten.
   wenn sie es erlaubt). Google TV kennt keine eigenen Sprachbefehle für fremde Apps; deshalb liest der
   Bedienungshilfe-Dienst nur den vom Assistant angezeigten erkannten Satz, führt unseren Befehl aus und schließt
   Googles Antwort mit Zurück. Andere Apps werden nicht gelesen, nichts wird gespeichert oder gesendet.
+- **Wellness-Karussell (App 1.6):** ersetzt die Smart-Comfort-Kachel unten rechts. 07–18 Uhr Stretching
+  (Salbeitöne), sonst Meditation (Blau/Violett); rechts/links blättert (links von Stretching geht wie gewohnt
+  zur Nachbarkachel). OK spielt das hinterlegte YouTube-Video im offiziellen eingebetteten Player im Vollbild
+  (OK Pause, links/rechts ±10 s, Zurück = Startseite); meldet der Player einen Fehler, öffnet die YouTube-App
+  dasselbe Video. Ohne Link: YouTube-Suche zum Thema. Links im Control Center unter „Wellness-Videos“;
+  Smart Comfort selbst ebenfalls dort. Internet-Berechtigung nur dafür.
 - **Werte halten:** TCL lädt beim Videostart den im Bildmodus gespeicherten Wert neu. Die App prüft alle 5 s
   und stellt den gewünschten Wert wieder her (nur bei Apps/Tuner, nie bei HDMI). Änderungen im TCL-Bildmenü
   werden dadurch ebenfalls zurückgestellt; zum Ändern das Control Center nehmen.
