@@ -1,0 +1,16 @@
+# Own code stays complete and readable; only unused parts of Media3 and Guava are removed.
+-keep class de.smartcomfort.app.** { *; }
+-dontobfuscate
+-keepattributes SourceFile,LineNumberTable
+-dontwarn androidx.core.**
+-dontwarn androidx.exifinterface.**
+-dontwarn org.checkerframework.**
+-dontwarn kotlin.**
+-dontwarn javax.annotation.**
+-dontwarn javax.lang.model.element.Modifier
+-dontwarn java.lang.ClassValue
+-dontwarn java.lang.SafeVarargs
+-dontwarn sun.misc.Unsafe
+-dontwarn com.google.errorprone.annotations.**
+-dontwarn com.google.j2objc.annotations.**
+-dontwarn org.codehaus.mojo.animal_sniffer.**

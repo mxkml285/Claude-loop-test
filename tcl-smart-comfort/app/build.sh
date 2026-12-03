@@ -1,5 +1,6 @@
 #!/bin/bash
 # Builds Smart Comfort without Gradle: tests on the Mac, then aapt2 + javac + d8 + apksigner.
+# Player library: Media3 ExoPlayer (libs.txt, pinned by SHA-256, downloaded once into libs/), shrunk with R8.
 # Needs: JDK, Android SDK with platforms;android-34 and build-tools;34.0.0 (ANDROID_HOME).
 set -euo pipefail
 # d8 8.2 cannot read inner classes compiled by javac 27; use JDK 17.
@@ -11,6 +12,20 @@ JAR="$SDK/platforms/android-34/android.jar"
 B=build
 rm -rf "$B"; mkdir -p "$B/classes" "$B/dex" "$B/test" "$B/res" "$B/gen"
 
+# 0. Libraries (only the first build needs the internet).
+mkdir -p libs "$B/jars"
+while read -r sum path; do
+  f="libs/$(basename "$path")"
+  case "$path" in com/*) repo=https://repo1.maven.org/maven2 ;; *) repo=https://dl.google.com/dl/android/maven2 ;; esac
+  [ -f "$f" ] || curl -fsSL "$repo/$path" -o "$f"
+  [ "$(shasum -a 256 "$f" | cut -c1-64)" = "$sum" ] || { echo "Prüfsumme falsch: $f"; exit 1; }
+  case "$f" in
+    *.aar) unzip -qp "$f" classes.jar > "$B/jars/$(basename "$f" .aar).jar" ;;
+    *) cp "$f" "$B/jars/" ;;
+  esac
+done < libs.txt
+CP=$(ls "$B"/jars/*.jar | tr '\n' ':')
+
 # 1. Plan logic tests (plain Java on the Mac).
 javac -d "$B/test" src/de/smartcomfort/app/Schedule.java test/de/smartcomfort/app/ScheduleTest.java
 java -cp "$B/test" de.smartcomfort.app.ScheduleTest
@@ -21,8 +36,10 @@ java -cp "$B/test" de.smartcomfort.app.ScheduleTest
   --java "$B/gen" "$B/res/res.zip"
 
 # 3. Code.
-javac --release 11 -Xlint:-options -classpath "$JAR" -d "$B/classes" $(find src "$B/gen" -name '*.java')
-"$BT/d8" --min-api 30 --lib "$JAR" --output "$B/dex" $(find "$B/classes" -name '*.class')
+javac --release 11 -Xlint:-options -classpath "$JAR:$CP" -d "$B/classes" $(find src "$B/gen" -name '*.java')
+(cd "$B/classes" && jar cf ../app.jar .)
+java -cp "$BT/lib/d8.jar" com.android.tools.r8.R8 --release --min-api 30 --lib "$JAR" \
+  --pg-conf proguard.txt --output "$B/dex" "$B/app.jar" "$B"/jars/*.jar
 (cd "$B/dex" && zip -q ../unsigned.apk classes.dex)
 
 # 4. Align and sign (local debug key, created once).

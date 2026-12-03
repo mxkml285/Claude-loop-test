@@ -138,3 +138,15 @@ Backlight 20, LowBlueRay 1, Bildmodus 60, Helligkeit 50, Kontrast 100, HDR-Modus
 - Bei Player-Fehler oder 15 s ohne Bereitschaft öffnet die YouTube-App dasselbe Video.
 - Karussell-Navigation per simulierter Fernbedienung geprüft: rechts wechselt, links von Meditation zu
   Stretching, links von Stretching zur TCL-Channel-Kachel.
+
+## Lokale Wellness-Videos (App 1.7, 03.12.2026)
+
+- Speicher: 18 GB frei vor, 17 GB nach der Übertragung (4 Videos, zusammen 1,25 GB). Alle vier waren schon
+  H.264 (8 Bit, bis 1080p) mit AAC und wurden unverändert kopiert, SHA-256 auf dem TV geprüft.
+- Media3 ExoPlayer 1.4.1 mit Hardware-Decoder `c2.mtk.avc.decoder`; je rund 22 s abgespielt: 0 verlorene Bilder.
+- Geprüft: Start, Pause, Vor-/Zurückspulen, Ausblenden, Zurück, Videoende → Startseite, Fortsetzen nach
+  Unterbrechung, Austausch eines Videos (HEVC/Opus-Testclip, automatisch umgewandelt) ohne Neuinstallation.
+- Die App hat keine Internet-Berechtigung mehr; die Wiedergabe kann also gar nicht ins Netz.
+- Der Ordner `files/wellness` muss von der App selbst angelegt werden: per adb angelegt gehört er der Shell
+  (Modus 770) und die App kann die Videos nicht lesen.
+- Mit der echten Fernbedienung noch offen: Eye Care, Red Mode und Control Center während eines Videos.

@@ -167,7 +167,6 @@ final class ControlCenter {
         if (r == rEye) toggleEyeCare();
         else if (r == rRed) toggleRed();
         else if (r == rAuto) toggleAuto();
-        else if (r == rWell) { close(); Launch.start(c, new Intent(c, WellnessLinksActivity.class)); }
         else if (r == rApp) { close(); Launch.start(c, new Intent(c, MainActivity.class)); }
         else if (r == rSleep) nudgeSleep(1);
         else if (r == rScreen) screenOff();
@@ -184,7 +183,7 @@ final class ControlCenter {
         rEye.setValue(eyeCare ? "An" : "Aus");
         rRed.setLocked(gaming || display == null);
         rRed.setValue(RedMode.on(c) ? "An · " + RedMode.intensity(c) + " %" : "Aus");
-        rWell.setValue("ändern");
+        rWell.setValue(Wellness.available(c) + " von " + Wellness.COUNT + " auf dem TV");
         rApp.setValue("öffnen");
         rAuto.setValue(Controller.enabled(c) ? "An" : "Aus");
         rScreen.setValue("OK");

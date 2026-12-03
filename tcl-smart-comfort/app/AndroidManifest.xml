@@ -1,17 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Smart Comfort: zeitgesteuerte Helligkeit und Eye Care für den TCL 55P8L. Internet nur für den YouTube-Player. -->
+<!-- Smart Comfort: zeitgesteuerte Helligkeit und Eye Care für den TCL 55P8L. Kein Internetzugriff. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="de.smartcomfort.app"
-    android:versionCode="7"
-    android:versionName="1.6">
+    android:versionCode="8"
+    android:versionName="1.7">
 
     <uses-sdk android:minSdkVersion="30" android:targetSdkVersion="34" />
     <uses-feature android:name="android.software.leanback" android:required="false" />
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
 
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
-    <!-- Only for the wellness videos in the official YouTube embedded player (WellnessPlayerActivity). -->
-    <uses-permission android:name="android.permission.INTERNET" />
     <!-- Exact, non-waking minute ticks so the 07/17/18 Uhr changes happen on time. -->
     <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
     <!-- Only for TCL's sleep timer (Settings.Global tcl_app_power_off_time_delay). Granted once via
@@ -60,15 +58,11 @@
         </activity>
 
 
-        <!-- Wellness carousel: full-screen YouTube embedded player and the link editor. -->
+        <!-- Wellness carousel: full-screen player for the four videos stored on the TV (Media3 ExoPlayer). -->
         <activity android:name=".WellnessPlayerActivity" android:exported="false"
             android:excludeFromRecents="true"
             android:configChanges="orientation|screenSize|keyboardHidden"
             android:theme="@android:style/Theme.DeviceDefault.NoActionBar.Fullscreen" />
-        <activity android:name=".WellnessLinksActivity" android:exported="false"
-            android:excludeFromRecents="true"
-            android:windowSoftInputMode="adjustResize"
-            android:theme="@android:style/Theme.DeviceDefault.NoActionBar" />
 
         <service android:name=".HomeKeyService" android:exported="false"
             android:label="@string/home_key_label"

@@ -21,6 +21,7 @@ public class SmartComfortApp extends Application {
     @Override
     public void onCreate() {
         super.onCreate();
+        getExternalFilesDir("wellness"); // the app itself must own its video folder (tools/wellness-video.sh fills it)
         registerReceiver(new ScreenOnReceiver(), new IntentFilter(Intent.ACTION_SCREEN_ON));
         getContentResolver().registerContentObserver(
                 Settings.Secure.getUriFor("tcl_sys_tv_input_current_device_id"), false, new SourceObserver());

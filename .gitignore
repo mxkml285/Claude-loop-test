@@ -3,3 +3,4 @@ __pycache__/
 probe-out/
 tcl-smart-comfort/probe-app/build/
 tcl-smart-comfort/app/build/
+tcl-smart-comfort/app/libs/

@@ -64,12 +64,16 @@ Video- und TV-Taste wieder zu den normalen TCL-/Google-TV-Tasten.
   wenn sie es erlaubt). Google TV kennt keine eigenen Sprachbefehle für fremde Apps; deshalb liest der
   Bedienungshilfe-Dienst nur den vom Assistant angezeigten erkannten Satz, führt unseren Befehl aus und schließt
   Googles Antwort mit Zurück. Andere Apps werden nicht gelesen, nichts wird gespeichert oder gesendet.
-- **Wellness-Karussell (App 1.6):** ersetzt die Smart-Comfort-Kachel unten rechts. 07–18 Uhr Stretching
-  (Salbeitöne), sonst Meditation (Blau/Violett); rechts/links blättert (links von Stretching geht wie gewohnt
-  zur Nachbarkachel). OK spielt das hinterlegte YouTube-Video im offiziellen eingebetteten Player im Vollbild
-  (OK Pause, links/rechts ±10 s, Zurück = Startseite); meldet der Player einen Fehler, öffnet die YouTube-App
-  dasselbe Video. Ohne Link: YouTube-Suche zum Thema. Links im Control Center unter „Wellness-Videos“;
-  Smart Comfort selbst ebenfalls dort. Internet-Berechtigung nur dafür.
+- **Wellness-Karussell (App 1.7):** vier Inhalte unten rechts: Stretching, Meditation, NSDR, Breathing.
+  Standard 07–18 Uhr Stretching, 18–07 Uhr Meditation; links/rechts wählt jederzeit alle vier (rechts läuft
+  im Kreis, links von der ersten Seite führt zur Nachbarkachel). OK spielt das Video im Vollbild direkt vom
+  internen Speicher (Media3 ExoPlayer), ohne Internet, YouTube oder Mac. Im Player: OK Pause, links/rechts
+  ±10 s (gedrückt halten: 30-s-Schritte), hoch/runter zeigt die Steuerung, sie blendet nach 4 s aus; Zurück
+  oder Videoende = Startseite. Das Control Center zeigt, wie viele Videos vorhanden sind.
+- **Ein Video austauschen** (Mac, ohne Neuinstallation; andere Formate werden vorher in H.264/AAC umgewandelt,
+  das alte Video bleibt, bis das neue vollständig da ist):
+  `tools/wellness-video.sh stretching|meditation|nsdr|breathing VIDEO.mp4`, Übersicht: `tools/wellness-video.sh status`.
+  Die Videos liegen im App-Ordner: App-Updates behalten sie, eine Deinstallation löscht sie.
 - **Werte halten:** TCL lädt beim Videostart den im Bildmodus gespeicherten Wert neu. Die App prüft alle 5 s
   und stellt den gewünschten Wert wieder her (nur bei Apps/Tuner, nie bei HDMI). Änderungen im TCL-Bildmenü
   werden dadurch ebenfalls zurückgestellt; zum Ändern das Control Center nehmen.

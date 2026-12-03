@@ -1,38 +1,41 @@
 package de.smartcomfort.app;
 
-import android.app.SearchManager;
 import android.content.Context;
 import android.content.Intent;
-import android.content.SharedPreferences;
 import android.graphics.Canvas;
+import android.graphics.Color;
 import android.graphics.ColorFilter;
 import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.PixelFormat;
 import android.graphics.drawable.Drawable;
-import android.net.Uri;
 import android.util.Log;
 
+import java.io.File;
 import java.time.LocalTime;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
- * Wellness carousel data: two YouTube links (Stretching, Meditation), chosen by time of day
- * (07–18 Uhr Stretching, otherwise Meditation), changeable in the Control Center.
+ * Wellness carousel data: four videos stored on the TV itself, played by WellnessPlayerActivity without
+ * internet. Default by time of day: 07–18 Uhr Stretching, otherwise Meditation.
  *
- * Opening: the official YouTube embedded (IFrame) player in WellnessPlayerActivity, full screen; if it
- * cannot play the video (embedding blocked, no network, error), the same video opens in the YouTube app.
- * Without a stored link, the YouTube app opens with a search for the topic.
+ * The files lie in the app's own folder on the internal storage, one per category:
+ * Android/data/de.smartcomfort.app/files/wellness/{stretching,meditation,nsdr,breathing}.mp4
+ * Replacing a file (tools/wellness-video.sh) is enough to change a video; no reinstall needed.
  */
 final class Wellness {
     static final String TAG = "SmartComfortWellness";
-    static final int STRETCHING = 0, MEDITATION = 1;
-    static final String[] TITLE = {"Stretching", "Meditation"};
-    static final String[] KEY = {"wellStretching", "wellMeditation"};
-    static final String[] SEARCH = {"Stretching Routine", "Meditation geführt"};
-    /** Used until a link is saved in the Control Center (both chosen by the user). */
-    static final String[] DEFAULT = {"https://youtu.be/g_tea8ZNk5A", "https://youtu.be/eWvxIe1mmS8"};
+    static final int STRETCHING = 0, MEDITATION = 1, NSDR = 2, BREATHING = 3, COUNT = 4;
+    static final String[] FILE = {"stretching.mp4", "meditation.mp4", "nsdr.mp4", "breathing.mp4"};
+    static final String[] TITLE = {"Stretching", "Meditation", "NSDR", "Breathing"};
+    static final String[] SUBTITLE = {"SANFT IN BEWEGUNG", "ZUR RUHE KOMMEN", "TIEFE ERHOLUNG", "GEFÜHRTE ATMUNG"};
+
+    // Stretching: muted sage. Meditation: midnight blue. NSDR: warm dusk bronze. Breathing: clear petrol.
+    static final int[] TOP = {Color.rgb(82, 100, 84), Color.rgb(20, 40, 76), Color.rgb(98, 68, 50), Color.rgb(24, 82, 88)};
+    static final int[] BOTTOM = {Color.rgb(38, 47, 40), Color.rgb(7, 15, 32), Color.rgb(36, 23, 18), Color.rgb(8, 30, 35)};
+    static final int[] GLOW = {Color.argb(70, 214, 226, 196), Color.argb(76, 110, 160, 225),
+            Color.argb(72, 240, 190, 140), Color.argb(70, 130, 220, 215)};
+    static final int[] TITLE_COLOR = {Color.rgb(226, 232, 214), Color.rgb(224, 232, 246), Color.rgb(244, 230, 214), Color.rgb(220, 240, 238)};
+    static final int[] ACCENT = {Color.rgb(196, 214, 182), Color.rgb(150, 182, 230), Color.rgb(228, 186, 146), Color.rgb(146, 210, 206)};
 
     private Wellness() { }
 
@@ -40,51 +43,33 @@ final class Wellness {
         return !t.isBefore(LocalTime.of(7, 0)) && t.isBefore(LocalTime.of(18, 0)) ? STRETCHING : MEDITATION;
     }
 
-    static SharedPreferences prefs(Context c) { return Controller.prefs(c); }
-
-    static String link(Context c, int which) { return prefs(c).getString(KEY[which], DEFAULT[which]); }
-
-    static void setLink(Context c, int which, String url) {
-        prefs(c).edit().putString(KEY[which], url == null ? "" : url.trim()).apply();
+    /** The video of a category, or null if it is not on the TV. Creates the folder on first use. */
+    static File file(Context c, int which) {
+        File dir = c.getExternalFilesDir("wellness");
+        if (dir == null) return null;
+        File f = new File(dir, FILE[which]);
+        return f.isFile() && f.canRead() && f.length() > 0 ? f : null;
     }
 
-    private static final Pattern ID = Pattern.compile(
-            "(?:v=|youtu\\.be/|/shorts/|/embed/|/live/|/v/)([A-Za-z0-9_-]{11})");
-
-    /** The 11-character video id from any usual YouTube link, or a bare id; null if none. */
-    static String videoId(String url) {
-        if (url == null) return null;
-        url = url.trim();
-        if (url.matches("[A-Za-z0-9_-]{11}")) return url;
-        Matcher m = ID.matcher(url);
-        return m.find() ? m.group(1) : null;
+    static int available(Context c) {
+        int n = 0;
+        for (int i = 0; i < COUNT; i++) if (file(c, i) != null) n++;
+        return n;
     }
 
-    static void open(Context c, int which) {
-        String id = videoId(link(c, which));
-        Log.i(TAG, TITLE[which] + " öffnen, Video " + id);
-        if (id != null) {
-            Launch.start(c, new Intent(c, WellnessPlayerActivity.class)
-                    .putExtra(WellnessPlayerActivity.EXTRA_ID, id)
-                    .putExtra(WellnessPlayerActivity.EXTRA_TITLE, TITLE[which]));
-        } else {
-            Intent s = new Intent(Intent.ACTION_SEARCH).setPackage(HomeActivity.YOUTUBE)
-                    .putExtra(SearchManager.QUERY, SEARCH[which]);
-            if (!Launch.start(c, s)) Launch.app(c, HomeActivity.YOUTUBE);
-        }
-    }
-
-    /** Same video in the YouTube app (fallback of the embedded player). */
-    static boolean openInYouTubeApp(Context c, String id) {
-        Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse("https://www.youtube.com/watch?v=" + id))
-                .setPackage(HomeActivity.YOUTUBE);
-        return Launch.start(c, i);
+    /** Full-screen playback; false if the video is missing. */
+    static boolean open(Context c, int which) {
+        File f = file(c, which);
+        Log.i(TAG, TITLE[which] + " öffnen: " + f);
+        return f != null && Launch.start(c, new Intent(c, WellnessPlayerActivity.class)
+                .putExtra(WellnessPlayerActivity.EXTRA_WHICH, which));
     }
 
     /** Thin circle with a small play triangle, drawn in one colour. */
     static final class PlayGlyph extends Drawable {
         private final Paint ring = new Paint(Paint.ANTI_ALIAS_FLAG), fill = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Path tri = new Path();
+        private boolean pause;
 
         PlayGlyph(int color, float strokePx) {
             ring.setStyle(Paint.Style.STROKE);
@@ -93,11 +78,20 @@ final class Wellness {
             fill.setColor(color);
         }
 
+        /** Two bars instead of the triangle. */
+        void setPause(boolean p) { if (p != pause) { pause = p; invalidateSelf(); } }
+
         @Override public void draw(Canvas c) {
             float w = getBounds().width(), h = getBounds().height(), r = Math.min(w, h) / 2f - ring.getStrokeWidth();
             float cx = getBounds().left + w / 2f, cy = getBounds().top + h / 2f;
             c.drawCircle(cx, cy, r, ring);
             float s = r * 0.42f;
+            if (pause) {
+                float b = s * 0.36f;
+                c.drawRect(cx - s * 0.7f, cy - s, cx - s * 0.7f + b, cy + s, fill);
+                c.drawRect(cx + s * 0.7f - b, cy - s, cx + s * 0.7f, cy + s, fill);
+                return;
+            }
             tri.rewind();
             tri.moveTo(cx - s * 0.55f, cy - s);
             tri.lineTo(cx + s, cy);
@@ -108,6 +102,82 @@ final class Wellness {
 
         @Override public void setAlpha(int a) { ring.setAlpha(a); fill.setAlpha(a); }
         @Override public void setColorFilter(ColorFilter f) { ring.setColorFilter(f); fill.setColorFilter(f); }
+        @Override public int getOpacity() { return PixelFormat.TRANSLUCENT; }
+    }
+
+    /** One fine light line drawing per category: flowing arcs, lotus, crescent moon, breath circles. */
+    static final class Motif extends Drawable {
+        private final int which;
+        private final float stroke;
+        private final int color;
+        private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+
+        Motif(int which, int color, float strokePx) {
+            this.which = which;
+            this.color = color;
+            this.stroke = strokePx;
+            p.setStyle(Paint.Style.STROKE);
+            p.setStrokeCap(Paint.Cap.ROUND);
+        }
+
+        /** Soft glow under a thin line, like the light trails of the start page. */
+        private void line(Canvas c, Path path, float strength) {
+            p.setColor(color);
+            p.setStrokeWidth(stroke * 5);
+            p.setAlpha(Math.round(14 * strength));
+            c.drawPath(path, p);
+            p.setStrokeWidth(stroke);
+            p.setAlpha(Math.round(66 * strength));
+            c.drawPath(path, p);
+        }
+
+        @Override public void draw(Canvas c) {
+            float s = getBounds().width();
+            c.save();
+            c.translate(getBounds().left, getBounds().top);
+            Path q = new Path();
+            switch (which) {
+                case STRETCHING:
+                    for (int i = 0; i < 4; i++) {
+                        q.rewind();
+                        float o = i * 0.09f * s;
+                        q.moveTo(0.08f * s + o, 0.92f * s);
+                        q.cubicTo(0.20f * s + o, 0.45f * s, 0.50f * s + o * 0.6f, 0.62f * s, 0.66f * s + o, 0.10f * s);
+                        line(c, q, 1f - i * 0.2f);
+                    }
+                    break;
+                case MEDITATION:
+                    for (int i = -2; i <= 2; i++) {
+                        c.save();
+                        c.rotate(i * 30f, 0.5f * s, 0.80f * s);
+                        q.rewind();
+                        q.moveTo(0.5f * s, 0.80f * s);
+                        q.cubicTo(0.32f * s, 0.58f * s, 0.38f * s, 0.34f * s, 0.5f * s, 0.20f * s);
+                        q.cubicTo(0.62f * s, 0.34f * s, 0.68f * s, 0.58f * s, 0.5f * s, 0.80f * s);
+                        line(c, q, 1f - Math.abs(i) * 0.22f);
+                        c.restore();
+                    }
+                    break;
+                case NSDR: {
+                    Path cut = new Path();
+                    q.addCircle(0.52f * s, 0.50f * s, 0.34f * s, Path.Direction.CW);
+                    cut.addCircle(0.68f * s, 0.40f * s, 0.29f * s, Path.Direction.CW);
+                    q.op(cut, Path.Op.DIFFERENCE);
+                    line(c, q, 1f);
+                    break;
+                }
+                default:
+                    for (int i = 0; i < 4; i++) {
+                        q.rewind();
+                        q.addCircle(0.5f * s, 0.5f * s, (0.12f + i * 0.11f) * s, Path.Direction.CW);
+                        line(c, q, 1f - i * 0.2f);
+                    }
+            }
+            c.restore();
+        }
+
+        @Override public void setAlpha(int a) { }
+        @Override public void setColorFilter(ColorFilter f) { p.setColorFilter(f); }
         @Override public int getOpacity() { return PixelFormat.TRANSLUCENT; }
     }
 }
