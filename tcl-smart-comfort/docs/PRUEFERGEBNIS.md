@@ -149,4 +149,4 @@ Backlight 20, LowBlueRay 1, Bildmodus 60, Helligkeit 50, Kontrast 100, HDR-Modus
 - Die App hat keine Internet-Berechtigung mehr; die Wiedergabe kann also gar nicht ins Netz.
 - Der Ordner `files/wellness` muss von der App selbst angelegt werden: per adb angelegt gehört er der Shell
   (Modus 770) und die App kann die Videos nicht lesen.
-- Mit der echten Fernbedienung noch offen: Eye Care, Red Mode und Control Center während eines Videos.
+- Mit der echten Fernbedienung vom Nutzer bestätigt: Eye Care, Red Mode und Control Center während eines Videos.
