@@ -6,13 +6,16 @@ Stand der Listen A bis D: vor der Bereinigung, nur gelesen. Größen aus der Tag
 
 - Deinstalliert: Downloader (samt altem IBO-Installer), Disney+, Platzhalter ARTE/ZDF/ARD/Joyn, `de.smartcomfort.probe`.
 - Update entfernt und abgeschaltet: `com.google.android.youtube.tvmusic`, `com.google.android.play.games`,
-  `com.tcl.magiconnectfree`, `com.amazon.amazonvideo.livingroom`, `com.tcl.exhibit`.
+  `com.tcl.magiconnectfree`, `com.amazon.amazonvideo.livingroom`.
+- Nicht dauerhaft möglich: `com.tcl.exhibit`. TCLs Update-Dienst `com.tcl.ttvs` hat die App gut eine Minute nach dem
+  Neustart wieder installiert und eingeschaltet. So belassen, damit er sie nicht immer wieder neu lädt.
+  Bei `com.tcl.magiconnectfree` (ebenfalls TCL) kann das auch noch passieren.
 - Google-Werbe-ID gelöscht, Fernseher einmal neu gestartet.
 
 | Wert | Vorher | Nachher |
 |---|---|---|
-| Pakete installiert (davon abgeschaltet) | 170 (0) | 163 (5) |
-| Freier Speicher | 17 460 196 KB | 17 897 476 KB (+427 MB, Teil davon durch den Neustart) |
+| Pakete installiert (davon abgeschaltet) | 170 (0) | 163 (4) |
+| Freier Speicher | 17 460 196 KB | 17 897 476 KB (+427 MB, gemessen mit wieder installiertem T-Exhibition; Teil davon durch den Neustart) |
 | RAM verfügbar, nach derselben Startrunde | 655 MB | 794 MB (+139 MB) |
 | Auslagerung (zRAM) belegt, nach derselben Startrunde | 85 % | 60 % |
 | Kaltstart IBO | 671 / 529 / 530 ms | 660 / 536 / 521 ms |
@@ -24,7 +27,7 @@ Direkt vor dem Neustart waren 677 MB RAM verfügbar: Der RAM-Gewinn kommt fast g
 der Laufzeit wieder ab. Die Startzeiten sind im Rahmen der Streuung gleich. CPU nicht verglichen (vorher
 Bildschirmschoner, nachher Startseite).
 
-Rückgängig: `adb shell pm enable PAKET` für die fünf Werksapps, die anderen über den Play Store.
+Rückgängig: `adb shell pm enable PAKET` für die vier Werksapps, die anderen über den Play Store.
 Die IBO-App liegt als Sicherung in `~/Desktop/SmartComfort-Backup/phase5-vorher/ibo/`.
 
 ## Vorher-Messung
