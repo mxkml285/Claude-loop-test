@@ -166,4 +166,5 @@ Backlight 20, LowBlueRay 1, Bildmodus 60, Helligkeit 50, Kontrast 100, HDR-Modus
 
 - Auf dem TV geprüft (21:09 Uhr): Titel zweizeilig „Huberman / Lab“ mittig, fünf Punkte; vom Nutzer bestätigt.
   OK auf der Kachel öffnet die Folge direkt im YouTube-Player (eigenes Konto, setzt an der zuletzt
-  gesehenen Stelle fort). 22 s später öffnete der Dienst die Startseite (Zurück/Home des Nutzers).
+  gesehenen Stelle fort). Das Öffnen der Startseite 22 s später war die Home-Taste des Nutzers.
+- Zurück während einer Huberman-Folge führt direkt zur Startseite: vom Nutzer bestätigt.
