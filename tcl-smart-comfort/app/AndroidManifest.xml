@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Smart Comfort: zeitgesteuerte Helligkeit und Eye Care für den TCL 55P8L. Internet nur für die
-     Huberman-Lab-Folgenliste (öffentlicher Kanal-Feed von YouTube, höchstens alle 12 Stunden). -->
+     Huberman-Lab- und kmL-Videolisten (öffentlicher Kanal-Feed von YouTube, höchstens alle 12 Stunden). -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="de.smartcomfort.app"
-    android:versionCode="9"
-    android:versionName="1.8">
+    android:versionCode="10"
+    android:versionName="1.9">
 
     <uses-sdk android:minSdkVersion="30" android:targetSdkVersion="34" />
     <uses-feature android:name="android.software.leanback" android:required="false" />
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
 
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
-    <!-- Only to read the public Huberman Lab channel feed and the length of new videos. -->
+    <!-- Only to read the public Huberman Lab and kmL channel feeds and the length of new videos. -->
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- Exact, non-waking minute ticks so the 07/17/18 Uhr changes happen on time. -->
     <uses-permission android:name="android.permission.USE_EXACT_ALARM" />

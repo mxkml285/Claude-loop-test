@@ -17,7 +17,7 @@ import android.view.accessibility.AccessibilityEvent;
  *   opens the Control Center. The number pad is no longer reachable with this key.
  * - Red colour key (KEYCODE_PROG_RED 183): Red Mode on/off with a status pill (never on HDMI).
  * - Also runs Ps5Watch (PS5 on -> HDMI 2, PS5 rest/off -> start page), as this service is always alive.
- * - Back key, only while a Huberman Lab episode started from the start page runs in YouTube: consumed,
+ * - Back key, only while a Huberman Lab or kmL video started from the start page runs in YouTube: consumed,
  *   start page opened (instead of YouTube's own pages). Everywhere else Back is untouched.
  * - Google TV home appears by other means (after boot, Back from an app opened there): replaced by
  *   the start page, unless the user chose "Google TV" on the start page, until the next Home press.
@@ -181,17 +181,17 @@ public class HomeKeyService extends AccessibilityService {
         return true;
     }
 
-    /** Back during a Huberman Lab episode: down and up are swallowed together, the start page opens on release. */
+    /** Back during a Huberman Lab or kmL video: down and up are swallowed together, the start page opens on release. */
     private boolean hubermanBack(KeyEvent e) {
         if (e.getAction() == KeyEvent.ACTION_DOWN) {
-            if (e.getRepeatCount() == 0) backToStart = Huberman.inSession() && !HomeActivity.resumed;
+            if (e.getRepeatCount() == 0) backToStart = Shuffle.inSession() && !HomeActivity.resumed;
             return backToStart;
         }
         if (!backToStart) return false;
         backToStart = false;
         if (!e.isCanceled()) {
-            Huberman.endSession();
-            openStartPage("Zurück aus Huberman Lab");
+            Shuffle.endSession();
+            openStartPage("Zurück aus YouTube-Zufall");
         }
         return true;
     }

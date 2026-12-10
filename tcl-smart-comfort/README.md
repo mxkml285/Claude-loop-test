@@ -79,10 +79,15 @@ Video- und TV-Taste wieder zu den normalen TCL-/Google-TV-Tasten.
   Nur Videos ab 30 Minuten, keine Shorts, Trailer oder Clips; gewählte Folgen werden gemerkt und erst wieder
   gezogen, wenn alle einmal dran waren. Zurück während der Folge = Startseite (sonst bleibt Zurück unverändert).
   Kein API-Schlüssel: Die App bringt eine Startliste mit (`res/raw/huberman_seed.txt`, 444 Folgen am
-  10.12.2026, neu erzeugen mit `app/tools/huberman-seed.sh`) und liest höchstens alle 12 Stunden den
+  10.12.2026, neu erzeugen mit `app/tools/youtube-seed.sh huberman`) und liest höchstens alle 12 Stunden den
   öffentlichen Kanal-Feed; die Länge neuer Videos kommt von ihrer YouTube-Seite. Nichts wird heruntergeladen,
   die Liste belegt wenige KB. Dafür braucht die App seit 1.8 die Internet-Berechtigung (nur diese Abfragen;
   der Wellness-Player bleibt offline).
+- **kmL Music Sets (App 1.9):** sechste Seite im Wellness-Karussell (rechts nach Huberman Lab). OK spielt ein
+  zufälliges DJ-Set vom eigenen Kanal @djkml285 in der YouTube-App, gleiche Regeln wie bei Huberman Lab:
+  keine Wiederholung bis alle Sets einmal liefen, neue Uploads kommen über den Kanal-Feed von selbst dazu
+  (nur ab 20 Minuten, also keine Shorts oder Teaser), Zurück = Startseite. Startliste: 5 Sets am 10.12.2026,
+  neu erzeugen mit `app/tools/youtube-seed.sh kml` (für Huberman: `youtube-seed.sh huberman`).
 - **Werte halten:** TCL lädt beim Videostart den im Bildmodus gespeicherten Wert neu. Die App prüft alle 5 s
   und stellt den gewünschten Wert wieder her (nur bei Apps/Tuner, nie bei HDMI). Änderungen im TCL-Bildmenü
   werden dadurch ebenfalls zurückgestellt; zum Ändern das Control Center nehmen.

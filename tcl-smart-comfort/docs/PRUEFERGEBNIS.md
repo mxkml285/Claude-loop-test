@@ -168,3 +168,12 @@ Backlight 20, LowBlueRay 1, Bildmodus 60, Helligkeit 50, Kontrast 100, HDR-Modus
   OK auf der Kachel öffnet die Folge direkt im YouTube-Player (eigenes Konto, setzt an der zuletzt
   gesehenen Stelle fort). Das Öffnen der Startseite 22 s später war die Home-Taste des Nutzers.
 - Zurück während einer Huberman-Folge führt direkt zur Startseite: vom Nutzer bestätigt.
+
+## kmL Music Sets im Wellness-Karussell (App 1.9, 10.12.2026)
+
+- Kanal @djkml285 (Kanal-ID UC10PBQ-OMXPu_zobCzeQxog): 5 Sets zwischen 60 und 132 Minuten, alle in der
+  Startliste. Öffentlicher Feed vom Mac aus abrufbar, alle Einträge sind normale Videos (keine Shorts).
+- Zufallslogik für beide Kanäle zusammengelegt (Shuffle/ShuffleList); Huberman-Liste und schon gesehene
+  Folgen bleiben erhalten. Mindestlänge kmL 20 Minuten. Tests im Build bestanden.
+- Auf dem TV installiert (versionCode 10), Dienst läuft, Minutentakt unverändert.
+

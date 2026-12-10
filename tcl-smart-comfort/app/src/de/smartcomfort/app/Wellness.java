@@ -16,7 +16,7 @@ import java.time.LocalTime;
 
 /**
  * Wellness carousel data: four videos stored on the TV itself, played by WellnessPlayerActivity without
- * internet, and a fifth page that opens a random Huberman Lab episode in YouTube (Huberman).
+ * internet, and two pages that open a random YouTube video: Huberman Lab and kmL (Shuffle).
  * Default by time of day: 07–18 Uhr Stretching, otherwise Meditation.
  *
  * The files lie in the app's own folder on the internal storage, one per category:
@@ -25,20 +25,21 @@ import java.time.LocalTime;
  */
 final class Wellness {
     static final String TAG = "SmartComfortWellness";
-    /** COUNT = local videos; HUBERMAN is the fifth carousel page (YouTube podcast, see Huberman). */
-    static final int STRETCHING = 0, MEDITATION = 1, NSDR = 2, BREATHING = 3, COUNT = 4, HUBERMAN = 4, PAGES = 5;
+    /** COUNT = local videos; HUBERMAN and KML are carousel pages 5 and 6 (random YouTube video, see Shuffle). */
+    static final int STRETCHING = 0, MEDITATION = 1, NSDR = 2, BREATHING = 3, COUNT = 4, HUBERMAN = 4, KML = 5, PAGES = 6;
     static final String[] FILE = {"stretching.mp4", "meditation.mp4", "nsdr.mp4", "breathing.mp4"};
-    static final String[] TITLE = {"Stretching", "Meditation", "NSDR", "Breathing", "Huberman Lab"};
-    static final String[] SUBTITLE = {"SANFT IN BEWEGUNG", "ZUR RUHE KOMMEN", "TIEFE ERHOLUNG", "GEFÜHRTE ATMUNG", "ZUFÄLLIGE PODCAST-FOLGE"};
+    static final String[] TITLE = {"Stretching", "Meditation", "NSDR", "Breathing", "Huberman Lab", "kmL"};
+    static final String[] SUBTITLE = {"SANFT IN BEWEGUNG", "ZUR RUHE KOMMEN", "TIEFE ERHOLUNG", "GEFÜHRTE ATMUNG", "ZUFÄLLIGE PODCAST-FOLGE", "MUSIC SETS"};
 
     // Stretching: muted sage. Meditation: midnight blue. NSDR: warm dusk bronze. Breathing: clear petrol.
-    // Huberman Lab: near-black graphite with a cool silver light.
-    static final int[] TOP = {Color.rgb(82, 100, 84), Color.rgb(20, 40, 76), Color.rgb(98, 68, 50), Color.rgb(24, 82, 88), Color.rgb(40, 42, 48)};
-    static final int[] BOTTOM = {Color.rgb(38, 47, 40), Color.rgb(7, 15, 32), Color.rgb(36, 23, 18), Color.rgb(8, 30, 35), Color.rgb(9, 10, 12)};
+    // Huberman Lab: near-black graphite with a cool silver light. kmL: deep night violet with an orchid glow.
+    static final int[] TOP = {Color.rgb(82, 100, 84), Color.rgb(20, 40, 76), Color.rgb(98, 68, 50), Color.rgb(24, 82, 88), Color.rgb(40, 42, 48), Color.rgb(54, 30, 70)};
+    static final int[] BOTTOM = {Color.rgb(38, 47, 40), Color.rgb(7, 15, 32), Color.rgb(36, 23, 18), Color.rgb(8, 30, 35), Color.rgb(9, 10, 12), Color.rgb(13, 8, 20)};
     static final int[] GLOW = {Color.argb(70, 214, 226, 196), Color.argb(76, 110, 160, 225),
-            Color.argb(72, 240, 190, 140), Color.argb(70, 130, 220, 215), Color.argb(58, 200, 208, 222)};
-    static final int[] TITLE_COLOR = {Color.rgb(226, 232, 214), Color.rgb(224, 232, 246), Color.rgb(244, 230, 214), Color.rgb(220, 240, 238), Color.rgb(238, 236, 230)};
-    static final int[] ACCENT = {Color.rgb(196, 214, 182), Color.rgb(150, 182, 230), Color.rgb(228, 186, 146), Color.rgb(146, 210, 206), Color.rgb(184, 192, 206)};
+            Color.argb(72, 240, 190, 140), Color.argb(70, 130, 220, 215), Color.argb(58, 200, 208, 222),
+            Color.argb(68, 196, 140, 236)};
+    static final int[] TITLE_COLOR = {Color.rgb(226, 232, 214), Color.rgb(224, 232, 246), Color.rgb(244, 230, 214), Color.rgb(220, 240, 238), Color.rgb(238, 236, 230), Color.rgb(242, 232, 248)};
+    static final int[] ACCENT = {Color.rgb(196, 214, 182), Color.rgb(150, 182, 230), Color.rgb(228, 186, 146), Color.rgb(146, 210, 206), Color.rgb(184, 192, 206), Color.rgb(208, 172, 236)};
 
     private Wellness() { }
 
@@ -108,7 +109,7 @@ final class Wellness {
         @Override public int getOpacity() { return PixelFormat.TRANSLUCENT; }
     }
 
-    /** One fine light line drawing per category: flowing arcs, lotus, crescent moon, breath circles, shuffle. */
+    /** One fine light line drawing per category: flowing arcs, lotus, crescent moon, breath circles, shuffle, sound waves. */
     static final class Motif extends Drawable {
         private final int which;
         private final float stroke;
@@ -180,6 +181,20 @@ final class Wellness {
                         q.lineTo(0.84f * s, y1);
                         q.lineTo(0.72f * s, y1 + 0.09f * s);
                         line(c, q, i == 0 ? 1f : 0.8f);
+                    }
+                    break;
+                case KML:
+                    // Sound waves: three soft sine lines that grow towards the middle and fade out at the ends.
+                    for (int i = 0; i < 3; i++) {
+                        q.rewind();
+                        float amp = (0.22f - i * 0.06f) * s, phase = i * 0.9f;
+                        for (int k = 0; k <= 48; k++) {
+                            float x = 0.06f * s + k * (0.88f * s / 48f), t = k / 48f;
+                            float env = (float) Math.sin(Math.PI * t);
+                            float y = 0.5f * s + amp * env * (float) Math.sin(t * 4 * Math.PI + phase);
+                            if (k == 0) q.moveTo(x, y); else q.lineTo(x, y);
+                        }
+                        line(c, q, 1f - i * 0.25f);
                     }
                     break;
                 default:

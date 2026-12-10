@@ -133,7 +133,7 @@ public class HomeActivity extends Activity {
     protected void onResume() {
         super.onResume();
         resumed = true;
-        Huberman.endSession(); // back on the start page: Back in YouTube is YouTube's own again
+        Shuffle.endSession(); // back on the start page: Back in YouTube is YouTube's own again
         handler.removeCallbacks(tickClock);
         Controller.prefs(this).registerOnSharedPreferenceChangeListener(statusListener);
         Controller.tick(this, "Startseite"); // fresh status; applies only on a real event (see Controller)
@@ -427,7 +427,7 @@ public class HomeActivity extends Activity {
 
     // ---------------------------------------------------------------- helpers
 
-    // ---- Wellness carousel (bottom right): four local videos and Huberman Lab (random episode in YouTube);
+    // ---- Wellness carousel (bottom right): four local videos, Huberman Lab and kmL (random video in YouTube);
     //      Stretching 07–18 Uhr, otherwise Meditation.
 
     private Tile wellness;
@@ -461,9 +461,10 @@ public class HomeActivity extends Activity {
         t.addView(dots, dl);
 
         t.setOnClickListener(v -> {
-            if (wellPage == Wellness.HUBERMAN) {
-                if (Huberman.open(this)) fromPlayer = true;
-                else toast("Huberman Lab: YouTube nicht verfügbar");
+            Shuffle yt = wellPage == Wellness.HUBERMAN ? Shuffle.HUBERMAN : wellPage == Wellness.KML ? Shuffle.KML : null;
+            if (yt != null) {
+                if (yt.open(this)) fromPlayer = true;
+                else toast(Wellness.TITLE[wellPage] + ": YouTube nicht verfügbar");
                 return;
             }
             if (Wellness.open(this, wellPage)) fromPlayer = true;

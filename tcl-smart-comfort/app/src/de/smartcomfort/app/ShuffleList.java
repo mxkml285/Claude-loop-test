@@ -10,14 +10,13 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Plain-Java logic of the Huberman Lab tile (tested on the Mac by HubermanListTest):
- * the episode list, reading the channel feed and a watch page, and the random choice without repeats.
+ * Plain-Java logic of the YouTube shuffle pages (tested on the Mac by ShuffleListTest):
+ * the video list, reading the channel feed and a watch page, and the random choice without repeats.
  *
- * List format, one line per video: "id<TAB>seconds". Videos shorter than 30 minutes stay in the list
- * as known, so they are not looked up again, but are never chosen.
+ * List format, one line per video: "id<TAB>seconds". Videos shorter than the channel's minimum stay
+ * in the list as known, so they are not looked up again, but are never chosen.
  */
-final class HubermanList {
-    static final int MIN_SECONDS = 30 * 60;
+final class ShuffleList {
     private static final Pattern ENTRY = Pattern.compile("<entry>(.*?)</entry>", Pattern.DOTALL);
     private static final Pattern ID = Pattern.compile("<yt:videoId>([A-Za-z0-9_-]{11})</yt:videoId>");
     private static final Pattern LINK = Pattern.compile("<link rel=\"alternate\" href=\"([^\"]+)\"");
@@ -25,7 +24,7 @@ final class HubermanList {
     private static final Pattern LENGTH = Pattern.compile("\"lengthSeconds\":\"(\\d+)\"");
     private static final Pattern VALID_ID = Pattern.compile("[A-Za-z0-9_-]{11}");
 
-    private HubermanList() { }
+    private ShuffleList() { }
 
     static Map<String, Integer> parse(String text) {
         Map<String, Integer> m = new LinkedHashMap<>();
@@ -43,11 +42,11 @@ final class HubermanList {
         return b.toString();
     }
 
-    static boolean eligible(Integer seconds) { return seconds != null && seconds >= MIN_SECONDS; }
+    static boolean eligible(Integer seconds, int min) { return seconds != null && seconds >= min; }
 
-    static int eligibleCount(Map<String, Integer> m) {
+    static int eligibleCount(Map<String, Integer> m, int min) {
         int n = 0;
-        for (Integer s : m.values()) if (eligible(s)) n++;
+        for (Integer s : m.values()) if (eligible(s, min)) n++;
         return n;
     }
 
@@ -77,19 +76,19 @@ final class HubermanList {
     }
 
     /**
-     * Random episode that was not chosen before. When every episode has been chosen once, a new round
+     * Random video that was not chosen before. When every video has been chosen once, a new round
      * starts (the history is cleared, only the last one stays excluded). Adds the choice to played.
-     * Returns null if there is no episode at all.
+     * Returns null if there is no video at all.
      */
-    static String pick(Map<String, Integer> m, Set<String> played, String last, Random r) {
+    static String pick(Map<String, Integer> m, Set<String> played, String last, int min, Random r) {
         List<String> open = new ArrayList<>();
         for (Map.Entry<String, Integer> e : m.entrySet())
-            if (eligible(e.getValue()) && !played.contains(e.getKey())) open.add(e.getKey());
+            if (eligible(e.getValue(), min) && !played.contains(e.getKey())) open.add(e.getKey());
         if (open.isEmpty()) {
             played.clear();
             for (Map.Entry<String, Integer> e : m.entrySet())
-                if (eligible(e.getValue()) && !e.getKey().equals(last)) open.add(e.getKey());
-            if (open.isEmpty() && last != null && eligible(m.get(last))) open.add(last);
+                if (eligible(e.getValue(), min) && !e.getKey().equals(last)) open.add(e.getKey());
+            if (open.isEmpty() && last != null && eligible(m.get(last), min)) open.add(last);
         }
         if (open.isEmpty()) return null;
         String id = open.get(r.nextInt(open.size()));

@@ -5,7 +5,7 @@ import android.content.Context;
 import android.content.Intent;
 
 /** Alarm ticks, boot, app update, clock or time zone change: all end in one Controller tick
- *  (plus the rare Huberman Lab list refresh). */
+ *  (plus the rare YouTube list refresh). */
 public class TickReceiver extends BroadcastReceiver {
     @Override
     public void onReceive(Context c, Intent i) {
@@ -19,6 +19,6 @@ public class TickReceiver extends BroadcastReceiver {
             default: reason = "Zeitplan";
         }
         Controller.tick(c, reason);
-        Huberman.refreshIfDue(c); // new Huberman Lab episodes, at most every 12 hours
+        Shuffle.refreshAllIfDue(c); // new Huberman Lab and kmL videos, at most every 12 hours
     }
 }
