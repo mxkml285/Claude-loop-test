@@ -164,3 +164,6 @@ Backlight 20, LowBlueRay 1, Bildmodus 60, Helligkeit 50, Kontrast 100, HDR-Modus
 - Liste-Logik auf dem Mac geprüft (HubermanListTest im Build: Feed-Filter, Länge, keine Wiederholung,
   neue Runde, Startliste nur ≥ 30 min).
 
+- Auf dem TV geprüft (21:09 Uhr): Titel zweizeilig „Huberman / Lab“ mittig, fünf Punkte; vom Nutzer bestätigt.
+  OK auf der Kachel öffnet die Folge direkt im YouTube-Player (eigenes Konto, setzt an der zuletzt
+  gesehenen Stelle fort). 22 s später öffnete der Dienst die Startseite (Zurück/Home des Nutzers).
