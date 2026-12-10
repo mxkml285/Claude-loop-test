@@ -507,8 +507,18 @@ public class HomeActivity extends Activity {
         st.setLetterSpacing(0.16f);
         st.setSingleLine(true);
         st.setText(Wellness.SUBTITLE[which]);
-        texts.addView(tt);
-        texts.addView(st, lp(-2, -2, 0, dp(7), 0, 0));
+        if (which == Wellness.HUBERMAN) {
+            // Two centred lines, no subtitle: "Huberman Lab" does not fit on one line.
+            tt.setSingleLine(false);
+            tt.setMaxLines(2);
+            tt.setText("Huberman\nLab");
+            tt.setGravity(Gravity.CENTER_HORIZONTAL);
+            tt.setLineSpacing(dp(2), 1f);
+            texts.addView(tt, new LinearLayout.LayoutParams(-1, -2));
+        } else {
+            texts.addView(tt);
+            texts.addView(st, lp(-2, -2, 0, dp(7), 0, 0));
+        }
         p.addView(texts, new LinearLayout.LayoutParams(0, -2, 1f));
         page.addView(p, new FrameLayout.LayoutParams(-1, -1));
         return page;
