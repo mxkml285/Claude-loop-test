@@ -177,3 +177,5 @@ Backlight 20, LowBlueRay 1, Bildmodus 60, Helligkeit 50, Kontrast 100, HDR-Modus
   Folgen bleiben erhalten. Mindestlänge kmL 20 Minuten. Tests im Build bestanden.
 - Auf dem TV installiert (versionCode 10), Dienst läuft, Minutentakt unverändert.
 
+- Vom Nutzer bestätigt: Set startet aus der kmL-Seite, Zurück führt zur Startseite. Farbe auf Wunsch von
+  Violett auf Weinrot mit Roségold-Licht geändert, bestätigt.
