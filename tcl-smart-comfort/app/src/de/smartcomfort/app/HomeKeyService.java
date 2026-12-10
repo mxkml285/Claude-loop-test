@@ -17,6 +17,8 @@ import android.view.accessibility.AccessibilityEvent;
  *   opens the Control Center. The number pad is no longer reachable with this key.
  * - Red colour key (KEYCODE_PROG_RED 183): Red Mode on/off with a status pill (never on HDMI).
  * - Also runs Ps5Watch (PS5 on -> HDMI 2, PS5 rest/off -> start page), as this service is always alive.
+ * - Back key, only while a Huberman Lab episode started from the start page runs in YouTube: consumed,
+ *   start page opened (instead of YouTube's own pages). Everywhere else Back is untouched.
  * - Google TV home appears by other means (after boot, Back from an app opened there): replaced by
  *   the start page, unless the user chose "Google TV" on the start page, until the next Home press.
  */
@@ -59,7 +61,7 @@ public class HomeKeyService extends AccessibilityService {
         }
     };
     private final android.os.Handler handler = new android.os.Handler(android.os.Looper.getMainLooper());
-    private boolean key123Down, key123Long;
+    private boolean key123Down, key123Long, backToStart;
     private final Runnable key123LongPress = new Runnable() {
         @Override public void run() {
             key123Long = true;
@@ -158,6 +160,7 @@ public class HomeKeyService extends AccessibilityService {
             return true;
         }
         if (controlCenter != null && controlCenter.isOpen() && controlCenter.onKey(e)) return true;
+        if (code == KeyEvent.KEYCODE_BACK && hubermanBack(e)) return true;
         if (code != KeyEvent.KEYCODE_HOME && code != KEY_TCL_VIDEO && code != KEY_TCL_TV) return false;
         // Down, repeats and up are all swallowed, so the key's original action never runs.
         if (code == KeyEvent.KEYCODE_HOME) {
@@ -174,6 +177,21 @@ public class HomeKeyService extends AccessibilityService {
                 Log.i(TAG, "TV-Taste -> HDMI 2 (PS5)");
                 Launch.ps5(this);
             }
+        }
+        return true;
+    }
+
+    /** Back during a Huberman Lab episode: down and up are swallowed together, the start page opens on release. */
+    private boolean hubermanBack(KeyEvent e) {
+        if (e.getAction() == KeyEvent.ACTION_DOWN) {
+            if (e.getRepeatCount() == 0) backToStart = Huberman.inSession() && !HomeActivity.resumed;
+            return backToStart;
+        }
+        if (!backToStart) return false;
+        backToStart = false;
+        if (!e.isCanceled()) {
+            Huberman.endSession();
+            openStartPage("Zurück aus Huberman Lab");
         }
         return true;
     }

@@ -26,9 +26,11 @@ while read -r sum path; do
 done < libs.txt
 CP=$(ls "$B"/jars/*.jar | tr '\n' ':')
 
-# 1. Plan logic tests (plain Java on the Mac).
+# 1. Plan and Huberman list tests (plain Java on the Mac).
 javac -d "$B/test" src/de/smartcomfort/app/Schedule.java test/de/smartcomfort/app/ScheduleTest.java
 java -cp "$B/test" de.smartcomfort.app.ScheduleTest
+javac -d "$B/test" src/de/smartcomfort/app/HubermanList.java test/de/smartcomfort/app/HubermanListTest.java
+java -cp "$B/test" de.smartcomfort.app.HubermanListTest
 
 # 2. Resources and manifest.
 "$BT/aapt2" compile --dir res -o "$B/res/res.zip"

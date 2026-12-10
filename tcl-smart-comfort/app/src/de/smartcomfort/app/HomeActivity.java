@@ -57,6 +57,9 @@ public class HomeActivity extends Activity {
     static final int CHAMPAGNE = Color.rgb(216, 194, 157);
     static final int HAIRLINE = Color.argb(20, 255, 255, 255);
 
+    /** True while the start page is in front (HomeKeyService leaves Back alone then). */
+    static volatile boolean resumed;
+
     private final Handler handler = new Handler(Looper.getMainLooper());
     private TextView clock, date, status;
     private View statusDot;
@@ -129,6 +132,8 @@ public class HomeActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        resumed = true;
+        Huberman.endSession(); // back on the start page: Back in YouTube is YouTube's own again
         handler.removeCallbacks(tickClock);
         Controller.prefs(this).registerOnSharedPreferenceChangeListener(statusListener);
         Controller.tick(this, "Startseite"); // fresh status; applies only on a real event (see Controller)
@@ -142,6 +147,7 @@ public class HomeActivity extends Activity {
     @Override
     protected void onPause() {
         super.onPause();
+        resumed = false;
         handler.removeCallbacks(tickClock);
         ambient.stop();
         Controller.prefs(this).unregisterOnSharedPreferenceChangeListener(statusListener);
@@ -421,11 +427,12 @@ public class HomeActivity extends Activity {
 
     // ---------------------------------------------------------------- helpers
 
-    // ---- Wellness carousel (bottom right): four local videos; Stretching 07–18 Uhr, otherwise Meditation.
+    // ---- Wellness carousel (bottom right): four local videos and Huberman Lab (random episode in YouTube);
+    //      Stretching 07–18 Uhr, otherwise Meditation.
 
     private Tile wellness;
-    private final View[] wellPages = new View[Wellness.COUNT];
-    private final View[] wellDots = new View[Wellness.COUNT];
+    private final View[] wellPages = new View[Wellness.PAGES];
+    private final View[] wellDots = new View[Wellness.PAGES];
     private int wellPage = -1;
     /** The time-of-day default last shown; a manual choice stays until it changes or the page is reopened. */
     private int wellDefault = -1;
@@ -434,13 +441,13 @@ public class HomeActivity extends Activity {
     private Tile wellnessTile() {
         Tile t = new Tile(this, dp(18), 1.07f);
         t.setBackgroundColor(Color.rgb(12, 13, 15));
-        for (int i = 0; i < Wellness.COUNT; i++) {
+        for (int i = 0; i < Wellness.PAGES; i++) {
             wellPages[i] = wellnessPage(i);
             t.addView(wellPages[i], new FrameLayout.LayoutParams(-1, -1));
         }
 
         LinearLayout dots = new LinearLayout(this);
-        for (int i = 0; i < Wellness.COUNT; i++) {
+        for (int i = 0; i < Wellness.PAGES; i++) {
             View d = new View(this);
             GradientDrawable g = new GradientDrawable();
             g.setShape(GradientDrawable.OVAL);
@@ -454,6 +461,11 @@ public class HomeActivity extends Activity {
         t.addView(dots, dl);
 
         t.setOnClickListener(v -> {
+            if (wellPage == Wellness.HUBERMAN) {
+                if (Huberman.open(this)) fromPlayer = true;
+                else toast("Huberman Lab: YouTube nicht verfügbar");
+                return;
+            }
             if (Wellness.open(this, wellPage)) fromPlayer = true;
             else toast(Wellness.TITLE[wellPage] + ": Video fehlt auf dem Fernseher");
         });
@@ -461,7 +473,7 @@ public class HomeActivity extends Activity {
         // Left turns back; from the first page it moves on to the TCL Channel tile as usual.
         t.setOnKeyListener((v, code, e) -> {
             if (e.getAction() != KeyEvent.ACTION_DOWN) return false;
-            if (code == KeyEvent.KEYCODE_DPAD_RIGHT) { showWellness((wellPage + 1) % Wellness.COUNT, true); return true; }
+            if (code == KeyEvent.KEYCODE_DPAD_RIGHT) { showWellness((wellPage + 1) % Wellness.PAGES, true); return true; }
             if (code == KeyEvent.KEYCODE_DPAD_LEFT && wellPage > 0) { showWellness(wellPage - 1, true); return true; }
             return false;
         });
@@ -513,7 +525,7 @@ public class HomeActivity extends Activity {
     private void showWellness(int page, boolean animate) {
         if (page == wellPage) return;
         wellPage = page;
-        for (int i = 0; i < Wellness.COUNT; i++) {
+        for (int i = 0; i < Wellness.PAGES; i++) {
             View p = wellPages[i];
             float a = i == page ? 1f : 0f;
             p.animate().cancel();

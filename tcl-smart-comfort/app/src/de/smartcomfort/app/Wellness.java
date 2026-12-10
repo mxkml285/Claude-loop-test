@@ -16,7 +16,8 @@ import java.time.LocalTime;
 
 /**
  * Wellness carousel data: four videos stored on the TV itself, played by WellnessPlayerActivity without
- * internet. Default by time of day: 07–18 Uhr Stretching, otherwise Meditation.
+ * internet, and a fifth page that opens a random Huberman Lab episode in YouTube (Huberman).
+ * Default by time of day: 07–18 Uhr Stretching, otherwise Meditation.
  *
  * The files lie in the app's own folder on the internal storage, one per category:
  * Android/data/de.smartcomfort.app/files/wellness/{stretching,meditation,nsdr,breathing}.mp4
@@ -24,18 +25,20 @@ import java.time.LocalTime;
  */
 final class Wellness {
     static final String TAG = "SmartComfortWellness";
-    static final int STRETCHING = 0, MEDITATION = 1, NSDR = 2, BREATHING = 3, COUNT = 4;
+    /** COUNT = local videos; HUBERMAN is the fifth carousel page (YouTube podcast, see Huberman). */
+    static final int STRETCHING = 0, MEDITATION = 1, NSDR = 2, BREATHING = 3, COUNT = 4, HUBERMAN = 4, PAGES = 5;
     static final String[] FILE = {"stretching.mp4", "meditation.mp4", "nsdr.mp4", "breathing.mp4"};
-    static final String[] TITLE = {"Stretching", "Meditation", "NSDR", "Breathing"};
-    static final String[] SUBTITLE = {"SANFT IN BEWEGUNG", "ZUR RUHE KOMMEN", "TIEFE ERHOLUNG", "GEFÜHRTE ATMUNG"};
+    static final String[] TITLE = {"Stretching", "Meditation", "NSDR", "Breathing", "Huberman Lab"};
+    static final String[] SUBTITLE = {"SANFT IN BEWEGUNG", "ZUR RUHE KOMMEN", "TIEFE ERHOLUNG", "GEFÜHRTE ATMUNG", "ZUFÄLLIGE PODCAST-FOLGE"};
 
     // Stretching: muted sage. Meditation: midnight blue. NSDR: warm dusk bronze. Breathing: clear petrol.
-    static final int[] TOP = {Color.rgb(82, 100, 84), Color.rgb(20, 40, 76), Color.rgb(98, 68, 50), Color.rgb(24, 82, 88)};
-    static final int[] BOTTOM = {Color.rgb(38, 47, 40), Color.rgb(7, 15, 32), Color.rgb(36, 23, 18), Color.rgb(8, 30, 35)};
+    // Huberman Lab: near-black graphite with a cool silver light.
+    static final int[] TOP = {Color.rgb(82, 100, 84), Color.rgb(20, 40, 76), Color.rgb(98, 68, 50), Color.rgb(24, 82, 88), Color.rgb(40, 42, 48)};
+    static final int[] BOTTOM = {Color.rgb(38, 47, 40), Color.rgb(7, 15, 32), Color.rgb(36, 23, 18), Color.rgb(8, 30, 35), Color.rgb(9, 10, 12)};
     static final int[] GLOW = {Color.argb(70, 214, 226, 196), Color.argb(76, 110, 160, 225),
-            Color.argb(72, 240, 190, 140), Color.argb(70, 130, 220, 215)};
-    static final int[] TITLE_COLOR = {Color.rgb(226, 232, 214), Color.rgb(224, 232, 246), Color.rgb(244, 230, 214), Color.rgb(220, 240, 238)};
-    static final int[] ACCENT = {Color.rgb(196, 214, 182), Color.rgb(150, 182, 230), Color.rgb(228, 186, 146), Color.rgb(146, 210, 206)};
+            Color.argb(72, 240, 190, 140), Color.argb(70, 130, 220, 215), Color.argb(58, 200, 208, 222)};
+    static final int[] TITLE_COLOR = {Color.rgb(226, 232, 214), Color.rgb(224, 232, 246), Color.rgb(244, 230, 214), Color.rgb(220, 240, 238), Color.rgb(238, 236, 230)};
+    static final int[] ACCENT = {Color.rgb(196, 214, 182), Color.rgb(150, 182, 230), Color.rgb(228, 186, 146), Color.rgb(146, 210, 206), Color.rgb(184, 192, 206)};
 
     private Wellness() { }
 
@@ -105,7 +108,7 @@ final class Wellness {
         @Override public int getOpacity() { return PixelFormat.TRANSLUCENT; }
     }
 
-    /** One fine light line drawing per category: flowing arcs, lotus, crescent moon, breath circles. */
+    /** One fine light line drawing per category: flowing arcs, lotus, crescent moon, breath circles, shuffle. */
     static final class Motif extends Drawable {
         private final int which;
         private final float stroke;
@@ -166,6 +169,19 @@ final class Wellness {
                     line(c, q, 1f);
                     break;
                 }
+                case HUBERMAN:
+                    // Shuffle: two crossing curves, each ending in a small open arrowhead.
+                    for (int i = 0; i < 2; i++) {
+                        float y0 = (i == 0 ? 0.32f : 0.68f) * s, y1 = (i == 0 ? 0.68f : 0.32f) * s;
+                        q.rewind();
+                        q.moveTo(0.14f * s, y0);
+                        q.cubicTo(0.46f * s, y0, 0.50f * s, y1, 0.82f * s, y1);
+                        q.moveTo(0.72f * s, y1 - 0.09f * s);
+                        q.lineTo(0.84f * s, y1);
+                        q.lineTo(0.72f * s, y1 + 0.09f * s);
+                        line(c, q, i == 0 ? 1f : 0.8f);
+                    }
+                    break;
                 default:
                     for (int i = 0; i < 4; i++) {
                         q.rewind();

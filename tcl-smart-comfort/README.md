@@ -74,6 +74,15 @@ Video- und TV-Taste wieder zu den normalen TCL-/Google-TV-Tasten.
   das alte Video bleibt, bis das neue vollständig da ist):
   `tools/wellness-video.sh stretching|meditation|nsdr|breathing VIDEO.mp4`, Übersicht: `tools/wellness-video.sh status`.
   Die Videos liegen im App-Ordner: App-Updates behalten sie, eine Deinstallation löscht sie.
+- **Huberman Lab (App 1.8):** fünfte Seite im Wellness-Karussell (rechts nach Breathing). OK öffnet eine
+  zufällige Podcast-Folge des offiziellen Kanals @hubermanlab in der YouTube-App (eigenes Konto, Premium).
+  Nur Videos ab 30 Minuten, keine Shorts, Trailer oder Clips; gewählte Folgen werden gemerkt und erst wieder
+  gezogen, wenn alle einmal dran waren. Zurück während der Folge = Startseite (sonst bleibt Zurück unverändert).
+  Kein API-Schlüssel: Die App bringt eine Startliste mit (`res/raw/huberman_seed.txt`, 444 Folgen am
+  10.12.2026, neu erzeugen mit `app/tools/huberman-seed.sh`) und liest höchstens alle 12 Stunden den
+  öffentlichen Kanal-Feed; die Länge neuer Videos kommt von ihrer YouTube-Seite. Nichts wird heruntergeladen,
+  die Liste belegt wenige KB. Dafür braucht die App seit 1.8 die Internet-Berechtigung (nur diese Abfragen;
+  der Wellness-Player bleibt offline).
 - **Werte halten:** TCL lädt beim Videostart den im Bildmodus gespeicherten Wert neu. Die App prüft alle 5 s
   und stellt den gewünschten Wert wieder her (nur bei Apps/Tuner, nie bei HDMI). Änderungen im TCL-Bildmenü
   werden dadurch ebenfalls zurückgestellt; zum Ändern das Control Center nehmen.

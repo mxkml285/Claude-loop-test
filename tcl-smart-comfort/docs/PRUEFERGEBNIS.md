@@ -150,3 +150,17 @@ Backlight 20, LowBlueRay 1, Bildmodus 60, Helligkeit 50, Kontrast 100, HDR-Modus
 - Der Ordner `files/wellness` muss von der App selbst angelegt werden: per adb angelegt gehört er der Shell
   (Modus 770) und die App kann die Videos nicht lesen.
 - Mit der echten Fernbedienung vom Nutzer bestätigt: Eye Care, Red Mode und Control Center während eines Videos.
+
+## Huberman Lab im Wellness-Karussell (App 1.8, 10.12.2026)
+
+- Kanal-Metadaten auf dem Mac gelesen (yt-dlp, nur Liste): 466 Uploads im Reiter „Videos“, davon 444 ab
+  30 Minuten. Kürzere (AMAs unter 30 min, Essentials-Kurzfassungen, Clips) bleiben draußen.
+- Öffentlicher Feed `feeds/videos.xml?channel_id=UC2D2CMWXMOVWx7giW1n3LIg` liefert die 15 neuesten Uploads;
+  Shorts erkennt man am Link `/shorts/`. Die Videolänge steht auf der Watch-Seite (`lengthSeconds`).
+- Offizielle YouTube Data API nicht genutzt: Sie braucht einen API-Schlüssel aus einem Google-Cloud-Projekt.
+  Feed plus Startliste kommt ohne Schlüssel und ohne Mac aus.
+- Auf dem TV installiert (versionCode 9): erste Aktualisierung lief von selbst, „0 neue Folgen, 444 insgesamt“.
+  Bedienungshilfe-Dienst gebunden, laufende IBO-Wiedergabe ungestört.
+- Liste-Logik auf dem Mac geprüft (HubermanListTest im Build: Feed-Filter, Länge, keine Wiederholung,
+  neue Runde, Startliste nur ≥ 30 min).
+
