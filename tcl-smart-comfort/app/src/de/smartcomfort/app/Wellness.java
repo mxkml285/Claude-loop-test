@@ -32,14 +32,14 @@ final class Wellness {
     static final String[] SUBTITLE = {"SANFT IN BEWEGUNG", "ZUR RUHE KOMMEN", "TIEFE ERHOLUNG", "GEFÜHRTE ATMUNG", "ZUFÄLLIGE PODCAST-FOLGE", "MUSIC SETS"};
 
     // Stretching: muted sage. Meditation: midnight blue. NSDR: warm dusk bronze. Breathing: clear petrol.
-    // Huberman Lab: near-black graphite with a cool silver light. kmL: deep night violet with an orchid glow.
-    static final int[] TOP = {Color.rgb(82, 100, 84), Color.rgb(20, 40, 76), Color.rgb(98, 68, 50), Color.rgb(24, 82, 88), Color.rgb(40, 42, 48), Color.rgb(54, 30, 70)};
-    static final int[] BOTTOM = {Color.rgb(38, 47, 40), Color.rgb(7, 15, 32), Color.rgb(36, 23, 18), Color.rgb(8, 30, 35), Color.rgb(9, 10, 12), Color.rgb(13, 8, 20)};
+    // Huberman Lab: near-black graphite with a cool silver light. kmL: deep wine red with a warm rose-gold light.
+    static final int[] TOP = {Color.rgb(82, 100, 84), Color.rgb(20, 40, 76), Color.rgb(98, 68, 50), Color.rgb(24, 82, 88), Color.rgb(40, 42, 48), Color.rgb(92, 26, 38)};
+    static final int[] BOTTOM = {Color.rgb(38, 47, 40), Color.rgb(7, 15, 32), Color.rgb(36, 23, 18), Color.rgb(8, 30, 35), Color.rgb(9, 10, 12), Color.rgb(26, 7, 11)};
     static final int[] GLOW = {Color.argb(70, 214, 226, 196), Color.argb(76, 110, 160, 225),
             Color.argb(72, 240, 190, 140), Color.argb(70, 130, 220, 215), Color.argb(58, 200, 208, 222),
-            Color.argb(68, 196, 140, 236)};
-    static final int[] TITLE_COLOR = {Color.rgb(226, 232, 214), Color.rgb(224, 232, 246), Color.rgb(244, 230, 214), Color.rgb(220, 240, 238), Color.rgb(238, 236, 230), Color.rgb(242, 232, 248)};
-    static final int[] ACCENT = {Color.rgb(196, 214, 182), Color.rgb(150, 182, 230), Color.rgb(228, 186, 146), Color.rgb(146, 210, 206), Color.rgb(184, 192, 206), Color.rgb(208, 172, 236)};
+            Color.argb(70, 236, 150, 130)};
+    static final int[] TITLE_COLOR = {Color.rgb(226, 232, 214), Color.rgb(224, 232, 246), Color.rgb(244, 230, 214), Color.rgb(220, 240, 238), Color.rgb(238, 236, 230), Color.rgb(248, 232, 226)};
+    static final int[] ACCENT = {Color.rgb(196, 214, 182), Color.rgb(150, 182, 230), Color.rgb(228, 186, 146), Color.rgb(146, 210, 206), Color.rgb(184, 192, 206), Color.rgb(232, 176, 150)};
 
     private Wellness() { }
 
